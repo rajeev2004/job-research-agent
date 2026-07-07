@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Research Agent</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #4f8ef7;
+        }
+
+        button {
+            padding: 14px 28px;
+            background: #4f8ef7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        button:hover { background: #3a7ae0; }
+        button:disabled { background: #333; cursor: not-allowed; }
+
+        .status {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .report {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 32px;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .report h1, .report h2, .report h3 {
+            color: #ffffff;
+            margin: 20px 0 10px;
+            text-align: left;
+        }
+
+        .report p { margin-bottom: 12px; color: #ccc; }
+
+        .report table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        .report th {
+            background: #252525;
+            padding: 10px 14px;
+            text-align: left;
+            color: #fff;
+            border: 1px solid #333;
+        }
+
+        .report td {
+            padding: 10px 14px;
+            border: 1px solid #333;
+            color: #ccc;
+        }
+
+        .report ul, .report ol {
+            padding-left: 24px;
+            margin-bottom: 12px;
+            color: #ccc;
+        }
+
+        .report li { margin-bottom: 6px; }
+
+        .report strong { color: #fff; }
+
+        .report code {
+            background: #252525;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .report blockquote {
+            border-left: 3px solid #4f8ef7;
+            padding-left: 16px;
+            color: #aaa;
+            margin: 12px 0;
+        }
+
+        .report hr {
+            border: none;
+            border-top: 1px solid #333;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Job Research Agent</h1>
+        <p class="subtitle">Enter any job title to get a complete market report</p>
+
+        <div class="search-box">
+            <input type="text" id="jobInput" placeholder="e.g. AI Engineer, Product Manager..." />
+            <button onclick="research()" id="btn">Research</button>
+        </div>
+
+        <div class="status" id="status"></div>
+        <div class="report" id="report"></div>
+    </div>
+
+    <script>
+        async function research() {
+            const jobTitle = document.getElementById('jobInput').value.trim()
+            if (!jobTitle) return
+
+            const btn = document.getElementById('btn')
+            const status = document.getElementById('status')
+            const report = document.getElementById('report')
+
+            btn.disabled = true
+            btn.textContent = 'Researching...'
+            status.textContent = '⏳ Researching... this may take 30-60 seconds'
+            report.style.display = 'none'
+
+            try {
+                const response = await fetch('http://127.0.0.1:8001/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ job_title: jobTitle })
+                })
+
+                const data = await response.json()
+                report.innerHTML = marked.parse(data.report)
+                report.style.display = 'block'
+                status.textContent = `✅ Report ready for: ${data.job_title}`
+
+            } catch (error) {
+                status.textContent = '❌ Error — make sure the API is running'
+            }
+
+            btn.disabled = false
+            btn.textContent = 'Research'
+        }
+
+        document.getElementById('jobInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') research()
+        })
+    </script>
+</body>
+</html>
